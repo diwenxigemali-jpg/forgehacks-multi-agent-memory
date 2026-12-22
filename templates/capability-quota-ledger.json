@@ -1,0 +1,207 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-21T09:00:00Z",
+  "description": "Sanitized empirical multi-agent capability and quota pool ledger. Scores reflect real task outcomes rather than marketing benchmarks.",
+  "policy": {
+    "require_reserved_failover_slot": true,
+    "min_strong_available_for_heavy_dispatch": 2,
+    "max_heavy_local_jobs": 1,
+    "stagger_launch_minutes": 5,
+    "paid_tier_requires_human_approval": true,
+    "max_auto_reassign_per_task": 1
+  },
+  "workers": [
+    {
+      "worker_id": "worker-coder-a",
+      "provider": "provider-alpha",
+      "effective_model": "provider-alpha/coder-pro",
+      "tier": "strong",
+      "billing": "free_tier",
+      "requires_human_approval": false,
+      "entrypoint": "cli:alpha-agent",
+      "status": "available",
+      "quota": {
+        "pool": "alpha-daily-window",
+        "remaining_estimate": "high",
+        "http_status": 200,
+        "reset_at": "2026-12-22T00:00:00Z",
+        "last_probed_at": "2026-12-21T08:55:00Z"
+      },
+      "empirical_metrics": {
+        "tasks_completed": 14,
+        "first_pass_acceptance_rate": 0.86,
+        "avg_rework_rounds": 0.3,
+        "median_latency_sec": 42,
+        "verified_strengths": [
+          "python_stdlib_engineering",
+          "protocol_implementation",
+          "unit_test_design"
+        ],
+        "known_failure_modes": [
+          "Occasional long silent intervals during large multi-file refactors; monitor via mtime before declaring dead."
+        ]
+      }
+    },
+    {
+      "worker_id": "worker-coder-b",
+      "provider": "provider-beta",
+      "effective_model": "provider-beta/coder-fast",
+      "tier": "strong",
+      "billing": "free_tier",
+      "requires_human_approval": false,
+      "entrypoint": "cli:beta-agent",
+      "status": "available",
+      "role_hint": "reserved_failover_and_peer_reviewer",
+      "quota": {
+        "pool": "beta-rolling-6h",
+        "remaining_estimate": "medium",
+        "http_status": 200,
+        "reset_at": "2026-12-21T15:00:00Z",
+        "last_probed_at": "2026-12-21T08:55:00Z"
+      },
+      "empirical_metrics": {
+        "tasks_completed": 19,
+        "first_pass_acceptance_rate": 0.79,
+        "avg_rework_rounds": 0.5,
+        "median_latency_sec": 28,
+        "verified_strengths": [
+          "cross_model_peer_review",
+          "cli_scaffolding",
+          "documentation_polish"
+        ],
+        "known_failure_modes": [
+          "Skips external reference folders unless key rules are inlined directly inside the dispatch brief."
+        ]
+      }
+    },
+    {
+      "worker_id": "worker-free-c",
+      "provider": "provider-gamma",
+      "effective_model": "provider-gamma/reasoner-preview",
+      "tier": "strong",
+      "billing": "free_tier",
+      "requires_human_approval": false,
+      "entrypoint": "api:gamma-free",
+      "status": "rate_limited",
+      "quota": {
+        "pool": "gamma-free-rpm",
+        "remaining_estimate": "exhausted",
+        "http_status": 429,
+        "reset_at": "2026-12-21T16:00:00Z",
+        "last_probed_at": "2026-12-21T08:55:00Z"
+      },
+      "empirical_metrics": {
+        "tasks_completed": 8,
+        "first_pass_acceptance_rate": 0.75,
+        "avg_rework_rounds": 0.6,
+        "median_latency_sec": 65,
+        "verified_strengths": [
+          "architecture_critique",
+          "edge_case_analysis"
+        ],
+        "known_failure_modes": [
+          "Hits HTTP 429 abruptly during back-to-back multi-turn calls; always verify probe before dispatch."
+        ]
+      }
+    },
+    {
+      "worker_id": "worker-triage-local",
+      "provider": "local-runtime",
+      "effective_model": "local/compact-instruct-7b",
+      "tier": "light",
+      "billing": "local_free",
+      "requires_human_approval": false,
+      "entrypoint": "local:http-127.0.0.1-11434",
+      "status": "available",
+      "quota": {
+        "pool": "local-ram-budget",
+        "remaining_estimate": "unlimited_single_slot",
+        "http_status": 200,
+        "reset_at": null,
+        "last_probed_at": "2026-12-21T08:55:00Z"
+      },
+      "empirical_metrics": {
+        "tasks_completed": 41,
+        "first_pass_acceptance_rate": 0.90,
+        "avg_rework_rounds": 0.1,
+        "median_latency_sec": 9,
+        "verified_strengths": [
+          "inbox_triage",
+          "log_tail_summarization",
+          "template_linting"
+        ],
+        "known_failure_modes": [
+          "Not eligible for heavy code generation, destructive ops, or master artifact promotion (tier=light)."
+        ]
+      }
+    },
+    {
+      "worker_id": "worker-paid-escalation",
+      "provider": "provider-delta",
+      "effective_model": "provider-delta/flagship-paid",
+      "tier": "strong",
+      "billing": "paid_per_token",
+      "requires_human_approval": true,
+      "entrypoint": "api:delta-paid",
+      "status": "gated",
+      "quota": {
+        "pool": "prepaid-budget",
+        "remaining_estimate": "gated_by_human",
+        "http_status": null,
+        "reset_at": null,
+        "last_probed_at": "2026-12-21T08:55:00Z"
+      },
+      "empirical_metrics": {
+        "tasks_completed": 3,
+        "first_pass_acceptance_rate": 1.0,
+        "avg_rework_rounds": 0.0,
+        "median_latency_sec": 35,
+        "verified_strengths": [
+          "hard_deadline_rescue",
+          "complex_root_cause_debugging"
+        ],
+        "known_failure_modes": [
+          "Disabled by default; conductor must request explicit single-use human sign-off before calling."
+        ]
+      }
+    }
+  ],
+  "routing_rules": {
+    "heavy_code": {
+      "allowed_tiers": ["strong"],
+      "require_failover_reserve": true,
+      "min_first_pass_rate": 0.75,
+      "forbid_paid_without_approval": true
+    },
+    "cross_model_review": {
+      "allowed_tiers": ["strong"],
+      "must_differ_from_author_worker": true,
+      "must_differ_from_author_model": true
+    },
+    "light_triage": {
+      "allowed_tiers": ["light", "strong"],
+      "prefer_tier": "light",
+      "require_failover_reserve": false
+    }
+  },
+  "recent_writebacks": [
+    {
+      "task_id": "20261220-protocol-spec",
+      "worker_id": "worker-coder-a",
+      "duration_min": 24,
+      "rework_rounds": 0,
+      "quota_burn": "low",
+      "failover_triggered": false,
+      "note": "Delivered v1.1 heartbeat schema on first pass after inlining L2 atomic-write rules."
+    },
+    {
+      "task_id": "20261220-delta-reader-spike",
+      "worker_id": "worker-free-c",
+      "duration_min": 18,
+      "rework_rounds": 1,
+      "quota_burn": "high",
+      "failover_triggered": true,
+      "note": "Hit HTTP 429 mid-run; handed off cleanly via lease_id=2 to worker-coder-b with zero master corruption."
+    }
+  ]
+}
